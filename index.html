@@ -15,7 +15,6 @@
   body{background:var(--bg);color:var(--text);min-height:100vh;
     font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
 
-  /* الشريط العلوي */
   #topbar{position:fixed;top:0;left:0;right:0;z-index:50;
     padding:env(safe-area-inset-top,0) 10px 0;
     background:rgba(27,30,35,.93);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
@@ -30,24 +29,22 @@
   .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #progress{position:absolute;bottom:0;right:0;height:2px;width:0;background:var(--accent);transition:width .15s}
 
-  main{padding:calc(var(--barh) + env(safe-area-inset-top,0px) + 12px) 0 0;
-    display:flex;flex-direction:column;align-items:center}
+  main{padding:calc(var(--barh) + env(safe-area-inset-top,0px) + 12px) 0 0;display:flex;flex-direction:column;align-items:center}
   #column{width:100%;max-width:var(--maxw);transition:max-width .25s}
   #pages{display:flex;flex-direction:column;gap:8px}
-  .page{position:relative;width:100%;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.55);overflow:hidden}
-  .page canvas{display:block;width:100%;height:100%}
+  .page{position:relative;width:100%;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.55);overflow:hidden;aspect-ratio:16/9}
+  .page canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .3s}
+  .page.done canvas{opacity:1}
   .page .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#f1f3f4;transition:opacity .25s}
   .page.done .ph{opacity:0;pointer-events:none}
   .spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(128,128,128,.3);border-top-color:var(--accent);animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  #loader{display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 0;color:var(--muted);font-size:14px}
+  #loader{display:flex;flex-direction:column;align-items:center;gap:14px;padding:50px 16px;color:var(--muted);font-size:14px;text-align:center}
   #loader .spinner{width:44px;height:44px;border-width:4px}
+  #loader a{color:var(--accent);display:none}
   #error{display:none;margin:40px 16px;padding:18px 20px;line-height:1.9;background:#2a1b1d;border:1px solid #5c2b30;border-radius:10px;font-size:15px}
 
-  /* الفيديو: متصل مباشرة بآخر صفحة */
   #video-block{margin-top:8px;background:#000;box-shadow:0 4px 18px rgba(0,0,0,.55);overflow:hidden}
-  #video-block .vh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1b1e23;font-size:15px;font-weight:600}
-  #video-block .vh::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--accent)}
   video{display:block;width:100%;height:auto;max-height:85vh;background:#000}
   footer{height:calc(24px + env(safe-area-inset-bottom,0px))}
 
@@ -77,12 +74,15 @@
 
 <main>
   <div id="column">
-    <div id="loader"><div class="spinner"></div><span id="loadtxt">جارٍ تحميل الملف…</span></div>
+    <div id="loader">
+      <div class="spinner"></div>
+      <span id="loadtxt">جارٍ تحميل الملف…</span>
+      <a id="directLink" href="document.pdf" target="_blank" rel="noopener">التحميل بطيء؟ افتح الـ PDF مباشرة</a>
+    </div>
     <div id="error"></div>
     <div id="pages"></div>
     <section id="video-block">
-      <div class="vh">الفيديو</div>
-      <video controls playsinline webkit-playsinline preload="metadata">
+      <video id="vid" controls playsinline webkit-playsinline muted preload="metadata">
         <source src="video.mp4" type="video/mp4">
         المتصفح لا يدعم تشغيل الفيديو.
       </video>
@@ -98,28 +98,17 @@
   var PDF_URL='document.pdf', MAX_DPR=3, MAX_PIXELS=16e6;
   var $=function(id){return document.getElementById(id)};
   var pagesEl=$('pages'), column=$('column'), loader=$('loader'), errEl=$('error'),
-      counter=$('counter'), progEl=$('progress'), videoBlock=$('video-block');
-  var pageObjs=[], wrappers=[], total=0, generation=0, lastWidth=0, rTimer=null;
+      counter=$('counter'), progEl=$('progress'), video=$('vid'), de=document.documentElement;
 
-  /* ---------- أبعاد العرض: تلقائي / موبايل / كمبيوتر ---------- */
-  var MODES=[
-    {k:'auto',  lbl:'تلقائي', w:'850px'},
-    {k:'phone', lbl:'📱 موبايل', w:'430px'},
-    {k:'desk',  lbl:'🖥 كمبيوتر', w:'1000px'}
-  ];
+  /* ---------- أبعاد العرض ---------- */
+  var MODES=[{k:'auto',lbl:'تلقائي',w:'850px'},{k:'phone',lbl:'📱 موبايل',w:'430px'},{k:'desk',lbl:'🖥 كمبيوتر',w:'1000px'}];
   var modeIdx=0;
   try{var s=localStorage.getItem('viewMode');var f=MODES.findIndex(function(m){return m.k===s});if(f>=0)modeIdx=f;}catch(e){}
-  function applyMode(){
-    var m=MODES[modeIdx];
-    document.documentElement.style.setProperty('--maxw',m.w);
-    $('viewLbl').textContent=m.lbl;
-    try{localStorage.setItem('viewMode',m.k)}catch(e){}
-  }
-  $('viewBtn').addEventListener('click',function(){modeIdx=(modeIdx+1)%MODES.length;applyMode();});
+  function applyMode(){var m=MODES[modeIdx];de.style.setProperty('--maxw',m.w);$('viewLbl').textContent=m.lbl;try{localStorage.setItem('viewMode',m.k)}catch(e){}}
+  $('viewBtn').addEventListener('click',function(){modeIdx=(modeIdx+1)%MODES.length;applyMode()});
   applyMode();
 
   /* ---------- العرض الكامل ---------- */
-  var de=document.documentElement;
   var reqFS=de.requestFullscreen||de.webkitRequestFullscreen||de.msRequestFullscreen;
   function isFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
   function setImmersive(on){
@@ -131,57 +120,101 @@
   function toast(t){var el=$('toast');el.innerHTML=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},5500)}
   $('fsBtn').addEventListener('click',function(){
     if(document.body.classList.contains('immersive')){
-      if(isFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+      if(isFS())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
       setImmersive(false);return;
     }
-    if(reqFS){
-      try{var p=reqFS.call(de);if(p&&p.catch)p.catch(function(){});}catch(e){}
-      setImmersive(true);
-    }else{
-      /* آيفون (سفاري) لا يدعم Fullscreen API للصفحات */
-      setImmersive(true);
-      toast('على الآيفون: اضغط زر المشاركة ثم <b>«إضافة إلى الشاشة الرئيسية»</b> وافتح الموقع من الأيقونة ليظهر بالشاشة كاملة.');
-    }
+    if(reqFS){try{var p=reqFS.call(de);if(p&&p.catch)p.catch(function(){})}catch(e){} setImmersive(true)}
+    else{setImmersive(true);toast('على الآيفون: اضغط زر المشاركة ثم <b>«إضافة إلى الشاشة الرئيسية»</b> وافتح الموقع من الأيقونة ليظهر بالشاشة كاملة.')}
   });
-  function onFSChange(){ if(!isFS()&&document.body.classList.contains('immersive')&&reqFS)setImmersive(false); }
-  document.addEventListener('fullscreenchange',onFSChange);
-  document.addEventListener('webkitfullscreenchange',onFSChange);
+  function onFS(){if(!isFS()&&document.body.classList.contains('immersive')&&reqFS)setImmersive(false)}
+  document.addEventListener('fullscreenchange',onFS);
+  document.addEventListener('webkitfullscreenchange',onFS);
 
-  /* ---------- PDF ---------- */
+  /* ---------- الفيديو: يشتغل تلقائياً عند الوصول له ---------- */
+  var toldMute=false;
+  function playVideo(){
+    var p=video.play();
+    if(p&&p.catch)p.catch(function(){
+      video.muted=true;
+      var q=video.play();if(q&&q.catch)q.catch(function(){});
+    });
+    if(video.muted&&!toldMute){toldMute=true;toast('الفيديو يعمل بدون صوت — اضغط على أيقونة السماعة لتشغيل الصوت.')}
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting&&e.intersectionRatio>=0.5)playVideo();
+        else if(!e.isIntersecting)video.pause();
+      });
+    },{threshold:[0,0.5]}).observe(video);
+  }
+
+  /* ---------- PDF: كل صفحة تتحمل وترسم لوحدها ---------- */
   function showError(m){loader.style.display='none';errEl.style.display='block';errEl.innerHTML=m}
   if(!window.pdfjsLib){showError('تعذر تحميل مكتبة PDF.js. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');return}
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-  async function renderPage(i,gen){
-    var page=pageObjs[i],wrap=wrappers[i],base=page.getViewport({scale:1});
-    var cssW=wrap.clientWidth||pagesEl.clientWidth;
+  var pdf=null,total=0,P=[],queue=[],running=false,curWk=0,lastWidth=0,rTimer=null;
+
+  function free(i){
+    var p=P[i];p.tok++;
+    if(p.task){try{p.task.cancel()}catch(e){}p.task=null}
+    var c=p.wrap.querySelector('canvas');
+    if(c){c.width=c.height=0;c.remove()}
+    p.wrap.classList.remove('done');p.rendered=-1;
+  }
+  function enqueue(i){if(queue.indexOf(i)<0)queue.push(i);pump()}
+  async function pump(){
+    if(running)return;running=true;
+    while(queue.length){
+      var i=queue.shift(),p=P[i];
+      if(!p.visible||p.rendered===curWk)continue;
+      try{await renderPage(i)}catch(e){if(!(e&&e.name==='RenderingCancelledException'))console.error('page',i+1,e)}
+      p.busy=false;
+      if(p.visible&&p.rendered!==curWk)enqueue(i);
+    }
+    running=false;
+  }
+  async function renderPage(i){
+    var p=P[i],tok=++p.tok,wk=curWk;p.busy=true;
+    var page=await pdf.getPage(i+1);
+    if(tok!==p.tok)return;
+    var base=page.getViewport({scale:1});
+    p.wrap.style.aspectRatio=base.width+' / '+base.height;
+    var cssW=p.wrap.clientWidth||pagesEl.clientWidth;
     var dpr=Math.min(window.devicePixelRatio||1,MAX_DPR);
     var scale=cssW/base.width*dpr,w=base.width*scale,h=base.height*scale;
     if(w*h>MAX_PIXELS)scale*=Math.sqrt(MAX_PIXELS/(w*h));
     var vp=page.getViewport({scale:scale});
     var canvas=document.createElement('canvas');
     canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);
-    await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport:vp}).promise;
-    if(gen!==generation)return;
-    var old=wrap.querySelector('canvas');if(old)old.remove();
-    wrap.insertBefore(canvas,wrap.firstChild);wrap.classList.add('done');
-  }
-  async function renderAll(){
-    var gen=++generation;
-    for(var i=0;i<total;i++){
-      if(gen!==generation)return;
-      try{await renderPage(i,gen)}catch(e){console.error('page',i+1,e)}
-    }
+    p.task=page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport:vp});
+    await p.task.promise;p.task=null;
+    if(tok!==p.tok||wk!==curWk||!p.visible){canvas.width=canvas.height=0;return}
+    var old=p.wrap.querySelector('canvas');if(old){old.width=old.height=0;old.remove()}
+    p.wrap.insertBefore(canvas,p.wrap.firstChild);
+    p.wrap.classList.add('done');p.rendered=wk;
   }
 
-  /* ---------- مؤشر الصفحة + إخفاء الشريط ---------- */
+  var io=null;
+  function setupObserver(){
+    io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var i=+e.target.dataset.i,p=P[i];p.visible=e.isIntersecting;
+        if(p.visible){if(p.rendered!==curWk&&!p.busy)enqueue(i)}
+        else free(i);
+      });
+    },{rootMargin:'1200px 0px'});
+    P.forEach(function(p){io.observe(p.wrap)});
+  }
+
+  /* ---------- مؤشر الصفحة + الشريط ---------- */
   var lastY=0,ticking=false;
   function update(){
     if(!total)return;
     var mid=window.innerHeight*0.4,best=1;
-    for(var i=0;i<wrappers.length;i++){if(wrappers[i].getBoundingClientRect().top<=mid)best=i+1;else break}
-    if(videoBlock.getBoundingClientRect().top<=mid)counter.textContent='الفيديو';
-    else counter.textContent='صفحة '+best+' / '+total;
+    for(var i=0;i<P.length;i++){if(P[i].wrap.getBoundingClientRect().top<=mid)best=i+1;else break}
+    counter.textContent=video.getBoundingClientRect().top<=mid?'الفيديو':'صفحة '+best+' / '+total;
     var max=de.scrollHeight-window.innerHeight;
     progEl.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+'%';
     var y=window.scrollY;
@@ -191,40 +224,48 @@
     }
     lastY=y;
   }
-  window.addEventListener('scroll',function(){
-    if(!ticking){ticking=true;requestAnimationFrame(function(){update();ticking=false})}
-  },{passive:true});
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){update();ticking=false})}},{passive:true});
 
-  /* إعادة الرسم عند تغيّر عرض العمود (تدوير الشاشة / تغيير الأبعاد) */
   function onWidth(){
     clearTimeout(rTimer);
     rTimer=setTimeout(function(){
       var w=column.clientWidth;
-      if(total&&Math.abs(w-lastWidth)>1){lastWidth=w;renderAll()}
+      if(total&&Math.abs(w-lastWidth)>1){
+        lastWidth=w;curWk++;
+        P.forEach(function(p,i){free(i);if(p.visible)enqueue(i)});
+      }
       update();
     },200);
   }
-  if(window.ResizeObserver)new ResizeObserver(onWidth).observe(column);
-  else window.addEventListener('resize',onWidth);
+  if(window.ResizeObserver)new ResizeObserver(onWidth).observe(column);else window.addEventListener('resize',onWidth);
 
   async function init(){
-    var pdf;
-    try{pdf=await pdfjsLib.getDocument({url:PDF_URL}).promise}
-    catch(e){console.error(e);
-      showError('تعذر تحميل الملف <b>document.pdf</b>.<br>تأكد أنه مرفوع في نفس مكان index.html وأن الاسم بحروف صغيرة تماماً (GitHub حساس لحالة الحروف).');return}
-    total=pdf.numPages;counter.textContent='صفحة 1 / '+total;
-    $('loadtxt').textContent='جارٍ تجهيز الصفحات…';
-    for(var i=1;i<=total;i++){
-      var p=await pdf.getPage(i);pageObjs.push(p);
-      var vp=p.getViewport({scale:1});
+    var linkTimer=setTimeout(function(){$('directLink').style.display='inline'},15000);
+    try{
+      var task=pdfjsLib.getDocument({url:PDF_URL,disableAutoFetch:true,rangeChunkSize:262144});
+      task.onProgress=function(d){
+        if(d.total)$('loadtxt').textContent='جارٍ تحميل الملف… '+Math.min(100,Math.round(d.loaded/d.total*100))+'%';
+      };
+      pdf=await task.promise;
+    }catch(e){
+      clearTimeout(linkTimer);console.error(e);
+      showError('تعذر تحميل الملف <b>document.pdf</b>.<br>تأكد أنه مرفوع في نفس مكان index.html وأن الاسم بحروف صغيرة تماماً (GitHub حساس لحالة الحروف).');return;
+    }
+    clearTimeout(linkTimer);
+    total=pdf.numPages;
+    var first=await pdf.getPage(1),vp=first.getViewport({scale:1});
+    for(var i=0;i<total;i++){
       var wrap=document.createElement('div');
-      wrap.className='page';wrap.style.aspectRatio=vp.width+' / '+vp.height;
+      wrap.className='page';wrap.dataset.i=i;wrap.style.aspectRatio=vp.width+' / '+vp.height;
       wrap.innerHTML='<div class="ph"><div class="spinner"></div></div>';
-      pagesEl.appendChild(wrap);wrappers.push(wrap);
+      pagesEl.appendChild(wrap);
+      P.push({wrap:wrap,visible:false,busy:false,rendered:-1,tok:0,task:null});
     }
     loader.style.display='none';
-    lastWidth=column.clientWidth;update();
-    await renderAll();update();
+    lastWidth=column.clientWidth;
+    if('IntersectionObserver' in window)setupObserver();
+    else P.forEach(function(p,i){p.visible=true;enqueue(i)});
+    update();
   }
   init();
 })();
