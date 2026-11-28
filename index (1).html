@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عرض PDF</title>
+<style>
+  :root{
+    --bg:#121417; --bar:#1b1e23; --text:#e8eaed; --muted:#9aa0a6; --accent:#4da3ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    min-height:100vh;
+  }
+  /* الشريط العلوي */
+  #topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    padding:env(safe-area-inset-top,0) 12px 0;
+    background:rgba(27,30,35,.92);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    border-bottom:1px solid #2a2e35;
+  }
+  #topbar .inner{
+    height:44px; display:flex; align-items:center; justify-content:center;
+    gap:8px; font-size:15px; font-variant-numeric:tabular-nums;
+  }
+  #topbar .sep{color:var(--muted)}
+  #progress{position:absolute;bottom:0;right:0;height:2px;width:0;background:var(--accent);transition:width .15s}
+  main{
+    padding:calc(44px + env(safe-area-inset-top,0) + 14px) 0 40px;
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+  }
+  #pages{width:100%; max-width:850px; display:flex; flex-direction:column; gap:14px}
+  .page{
+    position:relative; width:100%; background:#fff;
+    box-shadow:0 4px 18px rgba(0,0,0,.55); overflow:hidden;
+  }
+  @media (min-width:880px){ .page{border-radius:4px} }
+  .page canvas{display:block; width:100%; height:100%}
+  .page .ph{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:#f1f3f4; transition:opacity .25s;
+  }
+  .page.done .ph{opacity:0; pointer-events:none}
+  .spinner{
+    width:34px;height:34px;border-radius:50%;
+    border:3px solid rgba(128,128,128,.3); border-top-color:var(--accent);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #loader{
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+    padding:60px 0; color:var(--muted); font-size:14px;
+  }
+  #loader .spinner{width:44px;height:44px;border-width:4px}
+  #error{
+    display:none; max-width:560px; margin:40px 16px; padding:18px 20px; line-height:1.8;
+    background:#2a1b1d; border:1px solid #5c2b30; border-radius:10px; font-size:15px;
+  }
+  /* قسم الفيديو */
+  #video-section{width:100%; max-width:850px; padding:26px 0 0}
+  #video-section h2{
+    font-size:18px; font-weight:600; margin:0 16px 14px; display:flex; align-items:center; gap:10px;
+  }
+  #video-section h2::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--accent)}
+  .video-card{
+    background:#000; box-shadow:0 4px 18px rgba(0,0,0,.55); overflow:hidden;
+  }
+  @media (min-width:880px){ .video-card{border-radius:10px} }
+  video{display:block; width:100%; height:auto; max-height:80vh; background:#000}
+  footer{height:env(safe-area-inset-bottom,0)}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="inner">
+    <span>صفحة</span>
+    <strong id="cur">–</strong>
+    <span class="sep">/</span>
+    <span id="total">–</span>
+  </div>
+  <div id="progress"></div>
+</div>
+
+<main>
+  <div id="loader"><div class="spinner"></div><span id="loadtxt">جارٍ تحميل الملف…</span></div>
+  <div id="error"></div>
+  <div id="pages"></div>
+
+  <section id="video-section">
+    <h2>الفيديو</h2>
+    <div class="video-card">
+      <video controls playsinline webkit-playsinline preload="metadata">
+        <source src="video.mp4" type="video/mp4">
+        المتصفح لا يدعم تشغيل الفيديو.
+      </video>
+    </div>
+  </section>
+</main>
+<footer></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function(){
+  var PDF_URL = 'document.pdf';
+  var MAX_DPR = 3;
+  var MAX_PIXELS = 16e6; // حد آمن لـ canvas على iOS
+
+  var pagesEl = document.getElementById('pages');
+  var loader  = document.getElementById('loader');
+  var errEl   = document.getElementById('error');
+  var curEl   = document.getElementById('cur');
+  var totalEl = document.getElementById('total');
+  var progEl  = document.getElementById('progress');
+
+  var pdfDoc = null, pageObjs = [], wrappers = [], total = 0;
+  var generation = 0, lastWidth = 0, resizeTimer = null;
+
+  function showError(msg){
+    loader.style.display = 'none';
+    errEl.style.display = 'block';
+    errEl.innerHTML = msg;
+  }
+
+  if (!window.pdfjsLib){
+    showError('تعذر تحميل مكتبة PDF.js. تأكد من اتصال الإنترنت ثم أعد المحاولة.');
+    return;
+  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  function availWidth(){
+    return Math.min(pagesEl.clientWidth || document.documentElement.clientWidth, 850);
+  }
+
+  async function renderPage(i, gen){
+    var page = pageObjs[i], wrap = wrappers[i];
+    var base = page.getViewport({scale:1});
+    var cssW = wrap.clientWidth || availWidth();
+    var cssScale = cssW / base.width;
+    var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    var scale = cssScale * dpr;
+    var w = base.width * scale, h = base.height * scale;
+    if (w * h > MAX_PIXELS){ scale *= Math.sqrt(MAX_PIXELS / (w * h)); }
+    var vp = page.getViewport({scale:scale});
+
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.floor(vp.width);
+    canvas.height = Math.floor(vp.height);
+    var ctx = canvas.getContext('2d', {alpha:false});
+    await page.render({canvasContext:ctx, viewport:vp}).promise;
+    if (gen !== generation) return; // تم إلغاؤها بسبب تغيير الحجم
+
+    var old = wrap.querySelector('canvas');
+    if (old) old.remove();
+    wrap.insertBefore(canvas, wrap.firstChild);
+    wrap.classList.add('done');
+  }
+
+  async function renderAll(){
+    var gen = ++generation;
+    for (var i = 0; i < total; i++){
+      if (gen !== generation) return;
+      try { await renderPage(i, gen); } catch(e){ console.error('page', i+1, e); }
+    }
+  }
+
+  function updateCurrent(){
+    if (!total) return;
+    var mid = window.innerHeight * 0.4, best = 1;
+    for (var i = 0; i < wrappers.length; i++){
+      var r = wrappers[i].getBoundingClientRect();
+      if (r.top <= mid){ best = i + 1; } else break;
+    }
+    curEl.textContent = best;
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    progEl.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+  }
+
+  var ticking = false;
+  window.addEventListener('scroll', function(){
+    if (!ticking){ ticking = true; requestAnimationFrame(function(){ updateCurrent(); ticking = false; }); }
+  }, {passive:true});
+
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      var w = availWidth();
+      if (Math.abs(w - lastWidth) > 1 && total){ // نتجاهل تغيّر الارتفاع فقط (شريط المتصفح بالموبايل)
+        lastWidth = w;
+        renderAll();
+      }
+      updateCurrent();
+    }, 250);
+  });
+
+  async function init(){
+    try {
+      pdfDoc = await pdfjsLib.getDocument({url:PDF_URL}).promise;
+    } catch(e){
+      console.error(e);
+      showError('تعذر تحميل الملف <b>document.pdf</b>.<br>تأكد أنه في نفس مجلد index.html، وأنك تفتح الصفحة عبر رابط (سيرفر/استضافة) وليس مباشرة من الملفات.');
+      return;
+    }
+    total = pdfDoc.numPages;
+    totalEl.textContent = total;
+    curEl.textContent = 1;
+    document.getElementById('loadtxt').textContent = 'جارٍ تجهيز الصفحات…';
+
+    // تجهيز هياكل الصفحات بنسبة العرض/الارتفاع الصحيحة
+    for (var i = 1; i <= total; i++){
+      var p = await pdfDoc.getPage(i);
+      pageObjs.push(p);
+      var vp = p.getViewport({scale:1});
+      var wrap = document.createElement('div');
+      wrap.className = 'page';
+      wrap.style.aspectRatio = vp.width + ' / ' + vp.height;
+      wrap.innerHTML = '<div class="ph"><div class="spinner"></div></div>';
+      pagesEl.appendChild(wrap);
+      wrappers.push(wrap);
+    }
+    loader.style.display = 'none';
+    lastWidth = availWidth();
+    updateCurrent();
+    await renderAll();
+    updateCurrent();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
