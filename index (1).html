@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BMW — رحلة الشركة وأسطورة M3 GTR</title>
+<meta name="description" content="عرض تقديمي عن تاريخ BMW وتطور سيارة M3 حتى أسطورة GTR">
+<!-- معاينة الرابط (واتساب وغيره). لو رابط موقعك مختلف عدّل الرابطين التاليين -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="BMW — رحلة الشركة وأسطورة M3 GTR">
+<meta property="og:description" content="عرض تقديمي عن تاريخ BMW وتطور سيارة M3 حتى أسطورة GTR">
+<meta property="og:url" content="https://rtedtt.github.io/BMW_Presentation_HD_v2/">
+<meta property="og:image" content="https://rtedtt.github.io/BMW_Presentation_HD_v2/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{ --bg:#0d0f12; --text:#e8eaed; --muted:#9aa0a6; --accent:#1c8fe3; --maxw:850px; --barh:48px; }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{background:radial-gradient(1200px 600px at 50% -10%,#16202b 0%,var(--bg) 60%) fixed;color:var(--text);min-height:100vh;overflow-x:hidden;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+  body.slides{overflow:hidden}
+
+  #topbar{position:fixed;top:0;left:0;right:0;z-index:50;padding:env(safe-area-inset-top,0) 10px 0;
+    background:rgba(20,23,28,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid #2a2e35;transition:transform .25s}
+  body.immersive.barhidden #topbar{transform:translateY(-110%)}
+  #topbar .inner{height:var(--barh);display:flex;align-items:center;justify-content:space-between;gap:6px}
+  #counterWrap{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:34px;cursor:pointer;
+    font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:8px;background:none;border:0;color:inherit;font-family:inherit}
+  #counterWrap svg{width:16px;height:16px;opacity:.7}
+  .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;background:#272b32;color:var(--text);
+    border:1px solid #363b44;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+  .btn:active{background:#323843}
+  svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #progress{position:absolute;bottom:0;right:0;height:2px;width:0;background:linear-gradient(90deg,#1c8fe3,#2a2a86,#e4002b);transition:width .15s}
+
+  main{padding:calc(var(--barh) + env(safe-area-inset-top,0px) + 14px) 0 0;display:flex;flex-direction:column;align-items:center}
+  #column{width:100%;max-width:var(--maxw);transition:max-width .25s}
+  #pages{display:flex;flex-direction:column;gap:12px}
+
+  .page{position:relative;width:100%;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.6);overflow:hidden;aspect-ratio:16/9;opacity:0;
+    touch-action:manipulation;scroll-margin-top:calc(var(--barh) + env(safe-area-inset-top,0px) + 8px)}
+  .page canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .45s}
+  .page.done canvas{opacity:1}
+  .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:linear-gradient(110deg,#171b21 30%,#222831 50%,#171b21 70%);background-size:220% 100%;animation:shimmer 1.6s linear infinite;
+    color:#4b5563;transition:opacity .4s}
+  .ph b{font-size:clamp(34px,10vw,64px);font-weight:700;color:#2e3642}
+  .ph .spinner{width:26px;height:26px}
+  .page.done .ph{opacity:0;pointer-events:none}
+  @keyframes shimmer{to{background-position:-220% 0}}
+  .spinner{border-radius:50%;border:3px solid rgba(128,128,128,.3);border-top-color:var(--accent);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .rv{opacity:0}
+  .rv.in{opacity:1;animation-duration:.85s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.75,.2,1)}
+  .rv.fx0.in{animation-name:fadeUp} .rv.fx1.in{animation-name:zoomIn} .rv.fx2.in{animation-name:wipe;animation-duration:1s}
+  .rv.fx3.in{animation-name:fromRight} .rv.fx4.in{animation-name:fromLeft} .rv.fx5.in{animation-name:flipIn;transform-origin:50% 100%}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(50px)}}
+  @keyframes zoomIn{from{opacity:0;transform:scale(.82)}}
+  @keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(-40px)}}
+  @keyframes fromRight{from{opacity:0;transform:translateX(70px)}}
+  @keyframes fromLeft{from{opacity:0;transform:translateX(-70px)}}
+  @keyframes flipIn{from{opacity:0;transform:perspective(900px) rotateX(-35deg) translateY(40px)}}
+  @media (prefers-reduced-motion:reduce){.rv,.rv.in{opacity:1;animation:none!important}}
+
+  #error{display:none;margin:0 0 12px;padding:14px 18px;line-height:1.9;background:#2a1b1d;border:1px solid #5c2b30;border-radius:10px;font-size:14px}
+  #error a{color:var(--accent)}
+  #video-block{margin-top:12px;background:#000;box-shadow:0 6px 24px rgba(0,0,0,.6);overflow:hidden}
+  video{display:block;width:100%;height:auto;max-height:85vh;background:#000}
+  #partyWrap{display:flex;justify-content:center;padding:18px 0 4px}
+  #partyBtn{height:46px;padding:0 28px;font-size:16px;font-weight:600;border-radius:999px;border:0;color:#fff;
+    background:linear-gradient(90deg,#1c8fe3,#2a2a86 55%,#e4002b);box-shadow:0 6px 20px rgba(28,143,227,.35);cursor:pointer;font-family:inherit;transition:transform .15s}
+  #partyBtn:active{transform:scale(.94)}
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:95}
+  footer{height:calc(28px + env(safe-area-inset-bottom,0px))}
+
+  #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);
+    max-width:90%;background:#2b3038;color:var(--text);padding:12px 16px;border-radius:10px;font-size:14px;line-height:1.7;
+    text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:120;border:1px solid #3a404a}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.act{pointer-events:auto}
+  #toast button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:3px 10px;margin-inline-start:8px;font:inherit;font-size:13px;cursor:pointer}
+
+  /* ===== وضع العرض التقديمي ===== */
+  #stage{position:fixed;inset:0;z-index:70;background:#000;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+  body.slides #stage{display:block}
+  #zoomWrap{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+  #zoomWrap.anim{transition:transform .25s ease}
+  #zoomWrap canvas{position:absolute;inset:0;margin:auto}
+  #sSpin{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;display:none}
+  #sProg{position:absolute;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#1c8fe3,#2a2a86,#e4002b);transition:width .3s}
+  .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:68px;border:0;border-radius:10px;
+    background:rgba(255,255,255,.1);color:#fff;font-size:30px;cursor:pointer;transition:opacity .3s}
+  #sPrev{left:8px} #sNext{right:8px}
+  #sBar{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:4px;
+    background:rgba(20,23,28,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:5px 8px;border-radius:999px;border:1px solid #333;transition:opacity .3s}
+  .sb{width:38px;height:38px;border-radius:50%;border:0;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .sb:active{background:rgba(255,255,255,.15)}
+  #sCount{min-width:64px;text-align:center;font-size:14px;color:#fff;font-variant-numeric:tabular-nums}
+  #stage.hideui .nav,#stage.hideui #sBar{opacity:0;pointer-events:none}
+  #stage.hideui{cursor:none}
+  @media (hover:none){.nav{display:none}}
+
+  /* ===== مصغّرات الصفحات ===== */
+  #thumbs{position:fixed;inset:0;z-index:100;background:rgba(10,12,15,.97);display:none;flex-direction:column}
+  #thumbs.open{display:flex}
+  #thumbs .th{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid #23272e;font-size:16px;font-weight:600}
+  #thumbs .tg{flex:1;overflow:auto;padding:14px 14px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start}
+  .card{position:relative;aspect-ratio:16/9;background:#171b21;border-radius:6px;overflow:hidden;cursor:pointer;outline:2px solid transparent;transition:outline-color .2s,transform .15s}
+  .card:active{transform:scale(.97)}
+  .card.cur{outline-color:var(--accent)}
+  .card canvas{width:100%;height:100%;display:block}
+  .card .n{position:absolute;bottom:6px;right:6px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;
+    display:flex;align-items:center;justify-content:center;z-index:2}
+  @media (max-width:420px){ .btn .lbl{display:none} .btn{padding:0 10px} }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="inner">
+    <button class="btn" id="viewBtn" title="تغيير الأبعاد">
+      <svg class="i" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+      <span class="lbl" id="viewLbl">تلقائي</span>
+    </button>
+    <button id="counterWrap" title="كل الصفحات">
+      <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span id="counter">صفحة 1 / 12</span>
+    </button>
+    <button class="btn" id="slidesBtn" title="عرض تقديمي">
+      <svg class="i" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>
+      <span class="lbl">عرض</span>
+    </button>
+    <button class="btn" id="fsBtn" title="عرض كامل">
+      <svg class="i" viewBox="0 0 24 24" id="fsIcon"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span class="lbl" id="fsLbl">عرض كامل</span>
+    </button>
+  </div>
+  <div id="progress"></div>
+</div>
+
+<main>
+  <div id="column">
+    <div id="error"></div>
+    <div id="pages"></div>
+    <section id="video-block" class="rv fx1">
+      <video id="vid" controls playsinline webkit-playsinline muted preload="metadata">
+        <source src="video.mp4" type="video/mp4">
+      </video>
+    </section>
+    <div id="partyWrap"><button id="partyBtn" type="button">🎉 احتفل</button></div>
+  </div>
+</main>
+<footer></footer>
+
+<!-- وضع العرض التقديمي -->
+<div id="stage" aria-hidden="true">
+  <div id="zoomWrap"></div>
+  <div class="spinner" id="sSpin"></div>
+  <div id="sProg"></div>
+  <button class="nav" id="sPrev" aria-label="السابق">‹</button>
+  <button class="nav" id="sNext" aria-label="التالي">›</button>
+  <div id="sBar" dir="ltr">
+    <button class="sb" id="sExit" aria-label="خروج">✕</button>
+    <button class="sb" id="sPrev2" aria-label="السابق">‹</button>
+    <span id="sCount">1 / 12</span>
+    <button class="sb" id="sNext2" aria-label="التالي">›</button>
+    <button class="sb" id="sThumbs" aria-label="كل الصفحات"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button class="sb" id="sFS" aria-label="عرض كامل"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</div>
+
+<!-- مصغّرات -->
+<div id="thumbs">
+  <div class="th"><span>كل الصفحات</span><button class="btn" id="thClose">✕ إغلاق</button></div>
+  <div class="tg" id="tg"></div>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function(){
+  var PDF_URL='document.pdf', TOTAL_HINT=12, MAX_DPR=3, MAX_PIXELS=16e6, FX=6;
+  var $=function(id){return document.getElementById(id)};
+  var pagesEl=$('pages'), column=$('column'), errEl=$('error'), counter=$('counter'),
+      progEl=$('progress'), video=$('vid'), de=document.documentElement, stage=$('stage'), zoomWrap=$('zoomWrap');
+  var pdf=null, resolvePdf, pdfReady=new Promise(function(r){resolvePdf=r});
+  var P=[], S={open:false,idx:0,tok:0,cache:{},cur:null};
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+
+  function toast(t,act){var el=$('toast');el.innerHTML=t;el.classList.toggle('act',!!act);el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},act?7000:5500)}
+  function savePos(n){try{localStorage.setItem('bmwPos',String(n))}catch(e){}}
+
+  /* ---------- أبعاد العرض ---------- */
+  var MODES=[{k:'auto',lbl:'تلقائي',w:'850px'},{k:'phone',lbl:'📱 موبايل',w:'430px'},{k:'desk',lbl:'🖥 كمبيوتر',w:'1000px'}];
+  var modeIdx=0;
+  try{var s=localStorage.getItem('viewMode');var f=MODES.findIndex(function(m){return m.k===s});if(f>=0)modeIdx=f}catch(e){}
+  function applyMode(){var m=MODES[modeIdx];de.style.setProperty('--maxw',m.w);$('viewLbl').textContent=m.lbl;try{localStorage.setItem('viewMode',m.k)}catch(e){}}
+  $('viewBtn').addEventListener('click',function(){modeIdx=(modeIdx+1)%MODES.length;applyMode()});
+  applyMode();
+
+  /* ---------- العرض الكامل ---------- */
+  var reqFS=de.requestFullscreen||de.webkitRequestFullscreen||de.msRequestFullscreen;
+  function isFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+  var FS_IN='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', FS_OUT='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+  function setImmersive(on){
+    document.body.classList.toggle('immersive',on);
+    if(!on)document.body.classList.remove('barhidden');
+    $('fsLbl').textContent=on?'خروج':'عرض كامل';
+    $('fsIcon').innerHTML=on?FS_OUT:FS_IN;
+  }
+  function toggleFS(){
+    if(isFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);setImmersive(false);return}
+    if(document.body.classList.contains('immersive')&&!reqFS){setImmersive(false);return}
+    if(reqFS){try{var p=reqFS.call(de);if(p&&p.catch)p.catch(function(){})}catch(e){}setImmersive(true)}
+    else{setImmersive(true);toast('على الآيفون: اضغط زر المشاركة ثم <b>«إضافة إلى الشاشة الرئيسية»</b> وافتح الموقع من الأيقونة ليظهر بالشاشة كاملة.')}
+  }
+  $('fsBtn').addEventListener('click',toggleFS);
+  $('sFS').addEventListener('click',toggleFS);
+  function onFS(){
+    var o=screen.orientation;
+    if(isFS()){if(S.open&&o&&o.lock)o.lock('landscape').catch(function(){})}
+    else{if(o&&o.unlock){try{o.unlock()}catch(e){}}
+      if(document.body.classList.contains('immersive')&&reqFS)setImmersive(false)}
+  }
+  document.addEventListener('fullscreenchange',onFS);
+  document.addEventListener('webkitfullscreenchange',onFS);
+
+  /* ---------- الفيديو ---------- */
+  var toldMute=false;
+  function playVideo(){
+    var p=video.play();
+    if(p&&p.catch)p.catch(function(){video.muted=true;var q=video.play();if(q&&q.catch)q.catch(function(){})});
+    if(video.muted&&!toldMute){toldMute=true;toast('الفيديو يعمل بدون صوت — اضغط على أيقونة السماعة لتشغيل الصوت.')}
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){
+      if(S.open)return;
+      if(e.isIntersecting&&e.intersectionRatio>=0.5)playVideo();else if(!e.isIntersecting)video.pause();
+    })},{threshold:[0,0.5]}).observe(video);
+  }
+
+  /* ---------- حركات الظهور ---------- */
+  var revealIO=null;
+  function reveal(el,fx){el.classList.add('rv','fx'+fx);if(revealIO)revealIO.observe(el);else el.classList.add('in')}
+  if('IntersectionObserver' in window){
+    revealIO=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){e.target.classList.add('in');revealIO.unobserve(e.target)}
+    })},{threshold:0.12});
+  }
+
+  /* ---------- الاحتفال ---------- */
+  reveal($('video-block'),1);
+  reveal($('partyWrap'),0);
+  var cv=null,cctx=null,parts=[],cRaf=0,cW=0,cH=0;
+  var COLORS=['#1c8fe3','#ffffff','#e4002b','#2a2a86','#7cc4ff'];
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function party(){
+    if(!cv){cv=document.createElement('canvas');cv.id='confetti';document.body.appendChild(cv);cctx=cv.getContext('2d')}
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    cW=window.innerWidth;cH=window.innerHeight;cv.width=cW*dpr;cv.height=cH*dpr;cctx.setTransform(dpr,0,0,dpr,0,0);
+    var now=performance.now(),i;
+    function mk(x,y,vx,vy){parts.push({x:x,y:y,vx:vx,vy:vy,s:rnd(6,12),r:rnd(0,6.28),vr:rnd(-.25,.25),c:COLORS[(Math.random()*COLORS.length)|0],circle:Math.random()<.25,t:now,life:rnd(3000,4800)})}
+    for(i=0;i<70;i++)mk(rnd(0,cW),rnd(-cH*.3,-10),rnd(-1.5,1.5),rnd(2,5));
+    for(i=0;i<50;i++)mk(0,cH,rnd(4,14),-rnd(14,24));
+    for(i=0;i<50;i++)mk(cW,cH,-rnd(4,14),-rnd(14,24));
+    if(!cRaf)cRaf=requestAnimationFrame(tick);
+  }
+  function tick(t){
+    cctx.clearRect(0,0,cW,cH);
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];p.vy+=.18;p.vx*=.992;p.vy*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      var age=t-p.t;if(p.y>cH+30||age>p.life){parts.splice(i,1);continue}
+      cctx.save();cctx.globalAlpha=Math.max(0,Math.min(1,(p.life-age)/800));cctx.translate(p.x,p.y);cctx.rotate(p.r);cctx.fillStyle=p.c;
+      if(p.circle){cctx.beginPath();cctx.arc(0,0,p.s/2,0,6.283);cctx.fill()}else cctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);
+      cctx.restore();
+    }
+    if(parts.length)cRaf=requestAnimationFrame(tick);else{cRaf=0;cv.remove();cv=null}
+  }
+  $('partyBtn').addEventListener('click',party);
+
+  /* ---------- الصفحات (تمرير): هياكل فورية ثم تحميل كل صفحة لوحدها ---------- */
+  var queue=[],running=false,curWk=0,lastWidth=0,rTimer=null,io=null,total=0;
+
+  function addPage(i){
+    var wrap=document.createElement('div');
+    wrap.className='page';wrap.dataset.i=i;
+    wrap.innerHTML='<div class="ph"><b>'+(i+1)+'</b><div class="spinner"></div></div>';
+    pagesEl.appendChild(wrap);
+    reveal(wrap,i===0?1:(i%FX));
+    var p={wrap:wrap,visible:false,busy:false,rendered:-1,tok:0,task:null};
+    P.push(p);if(io)io.observe(wrap);return p;
+  }
+  function setTotal(n){
+    total=n;
+    while(P.length<n)addPage(P.length);
+    while(P.length>n){var p=P.pop();if(io)io.unobserve(p.wrap);p.wrap.remove()}
+    TH.built=false;update();
+  }
+  function free(i){
+    var p=P[i];if(!p)return;p.tok++;
+    if(p.task){try{p.task.cancel()}catch(e){}p.task=null}
+    var c=p.wrap.querySelector('canvas');if(c){c.width=c.height=0;c.remove()}
+    p.wrap.classList.remove('done');p.rendered=-1;
+  }
+  function enqueue(i){if(queue.indexOf(i)<0)queue.push(i);pump()}
+  async function pump(){
+    if(running||!pdf)return;running=true;
+    while(queue.length){
+      var i=queue.shift(),p=P[i];
+      if(!p||!p.visible||p.rendered===curWk)continue;
+      try{await renderPage(i)}catch(e){if(!(e&&e.name==='RenderingCancelledException'))console.error('page',i+1,e)}
+      p.busy=false;if(p.visible&&p.rendered!==curWk)enqueue(i);
+    }
+    running=false;
+  }
+  async function renderPage(i){
+    var p=P[i],tok=++p.tok,wk=curWk;p.busy=true;
+    var page=await pdf.getPage(i+1);if(tok!==p.tok)return;
+    var base=page.getViewport({scale:1});
+    p.wrap.style.aspectRatio=base.width+' / '+base.height;
+    var cssW=p.wrap.clientWidth||pagesEl.clientWidth,dpr=Math.min(window.devicePixelRatio||1,MAX_DPR);
+    var scale=cssW/base.width*dpr,w=base.width*scale,h=base.height*scale;
+    if(w*h>MAX_PIXELS)scale*=Math.sqrt(MAX_PIXELS/(w*h));
+    var vp=page.getViewport({scale:scale}),canvas=document.createElement('canvas');
+    canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);
+    p.task=page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport:vp});
+    await p.task.promise;p.task=null;
+    if(tok!==p.tok||wk!==curWk||!p.visible){canvas.width=canvas.height=0;return}
+    var old=p.wrap.querySelector('canvas');if(old){old.width=old.height=0;old.remove()}
+    p.wrap.insertBefore(canvas,p.wrap.firstChild);p.wrap.classList.add('done');p.rendered=wk;
+  }
+  function setupObserver(){
+    io=new IntersectionObserver(function(es){es.forEach(function(e){
+      var i=+e.target.dataset.i,p=P[i];if(!p)return;
+      p.visible=e.isIntersecting;
+      if(p.visible){if(p.rendered!==curWk&&!p.busy)enqueue(i)}else free(i);
+    })},{rootMargin:'1200px 0px'});
+    P.forEach(function(p){io.observe(p.wrap)});
+  }
+
+  /* ---------- المؤشر والشريط + حفظ المكان ---------- */
+  var lastY=0,ticking=false,saveT=null;
+  function currentPage(){
+    var mid=window.innerHeight*0.4,best=1;
+    for(var i=0;i<P.length;i++){if(P[i].wrap.getBoundingClientRect().top<=mid)best=i+1;else break}
+    return best;
+  }
+  function update(){
+    if(S.open)return;
+    var best=currentPage();
+    counter.textContent=video.getBoundingClientRect().top<=window.innerHeight*0.4?'الفيديو':'صفحة '+best+' / '+P.length;
+    var max=de.scrollHeight-window.innerHeight;
+    progEl.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+'%';
+    var y=window.scrollY;
+    if(document.body.classList.contains('immersive')){
+      if(y>lastY+6&&y>80)document.body.classList.add('barhidden');else if(y<lastY-6)document.body.classList.remove('barhidden');
+    }
+    lastY=y;
+    clearTimeout(saveT);saveT=setTimeout(function(){if(!S.open&&y>0)savePos(best)},500);
+  }
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){update();ticking=false})}},{passive:true});
+  function onWidth(){
+    clearTimeout(rTimer);
+    rTimer=setTimeout(function(){
+      var w=column.clientWidth;
+      if(Math.abs(w-lastWidth)>1){lastWidth=w;curWk++;P.forEach(function(p,i){free(i);if(p.visible)enqueue(i)})}
+      update();
+    },200);
+  }
+  if(window.ResizeObserver)new ResizeObserver(onWidth).observe(column);else window.addEventListener('resize',onWidth);
+
+  /* ---------- تكبير بالضغط مرتين على صفحة (يفتح العرض التقديمي) ---------- */
+  var lastClick={t:0,x:0,y:0};
+  pagesEl.addEventListener('click',function(e){
+    var pg=e.target.closest('.page');if(!pg)return;
+    var now=Date.now();
+    if(now-lastClick.t<320&&Math.abs(e.clientX-lastClick.x)<30&&Math.abs(e.clientY-lastClick.y)<30){lastClick.t=0;openSlides(+pg.dataset.i)}
+    else lastClick={t:now,x:e.clientX,y:e.clientY};
+  });
+
+  /* ================= العرض التقديمي ================= */
+  var Z={s:1,tx:0,ty:0},uiT=null;
+  function applyZ(){zoomWrap.style.transform='translate('+Z.tx+'px,'+Z.ty+'px) scale('+Z.s+')'}
+  function clampZ(){
+    var e=S.cur;if(!e)return;
+    var mx=Math.max(0,(e.cssW*Z.s-stage.clientWidth)/2),my=Math.max(0,(e.cssH*Z.s-stage.clientHeight)/2);
+    Z.tx=Math.min(mx,Math.max(-mx,Z.tx));Z.ty=Math.min(my,Math.max(-my,Z.ty));
+  }
+  function resetZ(anim){
+    if(anim){zoomWrap.classList.add('anim');setTimeout(function(){zoomWrap.classList.remove('anim')},280)}
+    Z.s=1;Z.tx=0;Z.ty=0;applyZ();
+  }
+  function zoomAt(cx,cy,s2,anim){
+    s2=Math.min(5,Math.max(1,s2));var r=s2/Z.s;
+    Z.tx=cx-(cx-Z.tx)*r;Z.ty=cy-(cy-Z.ty)*r;Z.s=s2;
+    if(s2===1){Z.tx=0;Z.ty=0}
+    clampZ();
+    if(anim){zoomWrap.classList.add('anim');setTimeout(function(){zoomWrap.classList.remove('anim')},280)}
+    applyZ();
+    if(Z.s>1.3)upgradeHi();
+  }
+  async function upgradeHi(){
+    var rec=S.cur,idx=S.idx;if(!rec||rec.hi||rec.ph||!rec.canvas)return;rec.hi=true;
+    try{
+      var page=await pdf.getPage(idx+1),base=page.getViewport({scale:1}),fit=rec.cssW/base.width;
+      var dpr=Math.min(window.devicePixelRatio||1,2),sc=fit*Math.min(dpr*3,5),w=base.width*sc,h=base.height*sc;
+      if(w*h>12e6)sc*=Math.sqrt(12e6/(w*h));
+      var vp=page.getViewport({scale:sc}),n=document.createElement('canvas');
+      n.width=Math.floor(vp.width);n.height=Math.floor(vp.height);n.style.width=rec.cssW+'px';n.style.height=rec.cssH+'px';
+      await page.render({canvasContext:n.getContext('2d',{alpha:false}),viewport:vp}).promise;
+      if(S.cur!==rec||S.idx!==idx){n.width=n.height=0;return}
+      var old=rec.canvas;if(old.parentNode===zoomWrap)zoomWrap.replaceChild(n,old);old.width=old.height=0;rec.canvas=n;
+    }catch(e){rec.hi=false}
+  }
+  function showUI(){
+    stage.classList.remove('hideui');clearTimeout(uiT);
+    uiT=setTimeout(function(){if(!$('thumbs').classList.contains('open'))stage.classList.add('hideui')},3000);
+  }
+
+  function dropEntry(k){var c=S.cache[k];if(c&&c.canvas){c.canvas.width=c.canvas.height=0}delete S.cache[k]}
+  function slideEntry(i){
+    var W=stage.clientWidth,H=stage.clientHeight,key=W+'x'+H,c=S.cache[i];
+    if(c&&c.key===key)return c.p;
+    if(c)dropEntry(i);
+    var rec={key:key};S.cache[i]=rec;
+    rec.p=(async function(){
+      await pdfReady;
+      var page=await pdf.getPage(i+1),base=page.getViewport({scale:1});
+      var fit=Math.min(W/base.width,H/base.height),cssW=base.width*fit,cssH=base.height*fit;
+      var dpr=Math.min(window.devicePixelRatio||1,2),sc=fit*dpr,w=base.width*sc,h=base.height*sc;
+      if(w*h>5e6)sc*=Math.sqrt(5e6/(w*h));
+      var vp=page.getViewport({scale:sc}),cnv=document.createElement('canvas');
+      cnv.width=Math.floor(vp.width);cnv.height=Math.floor(vp.height);
+      cnv.style.width=cssW+'px';cnv.style.height=cssH+'px';
+      await page.render({canvasContext:cnv.getContext('2d',{alpha:false}),viewport:vp}).promise;
+      rec.canvas=cnv;rec.cssW=cssW;rec.cssH=cssH;return rec;
+    })();
+    return rec.p;
+  }
+  async function show(i,dir,instant){
+    if(i<0||i>=P.length)return;
+    var tok=++S.tok;S.idx=i;
+    $('sCount').textContent=(i+1)+' / '+P.length;
+    $('sProg').style.width=((i+1)/P.length*100)+'%';
+    savePos(i+1);
+    var cached=S.cache[i],ready=cached&&cached.canvas;
+    var src=P[i]&&P[i].wrap.querySelector('canvas'),hasPh=false;
+    if(!ready&&src&&src.width>0){
+      var sw=stage.clientWidth,sh=stage.clientHeight,ar=src.width/src.height,fw=Math.min(sw,sh*ar),fh=fw/ar;
+      var ph=document.createElement('canvas');ph.width=src.width;ph.height=src.height;
+      ph.style.width=fw+'px';ph.style.height=fh+'px';ph.getContext('2d').drawImage(src,0,0);
+      var o2=S.cur&&S.cur.canvas&&S.cur.canvas.parentNode===zoomWrap?S.cur.canvas:null;
+      Array.prototype.slice.call(zoomWrap.children).forEach(function(ch){ch.remove()});
+      resetZ(false);zoomWrap.appendChild(ph);S.cur={canvas:ph,cssW:fw,cssH:fh,ph:true};hasPh=true;
+      if(o2&&o2!==ph&&o2.animate&&!instant){ph.animate([{opacity:0,transform:'translateX('+(60*(dir||1))+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})}
+    }
+    $('sSpin').style.display=hasPh?'none':'block';
+    var rec;try{rec=await slideEntry(i)}catch(e){console.error(e);return}
+    if(tok!==S.tok)return;
+    $('sSpin').style.display='none';
+    if(hasPh)instant=true;
+    var cvs=rec.canvas,old=S.cur&&S.cur.canvas&&S.cur.canvas.parentNode===zoomWrap?S.cur.canvas:null;
+    resetZ(false);
+    if(cvs.parentNode!==zoomWrap)zoomWrap.appendChild(cvs);
+    S.cur=rec;
+    Array.prototype.slice.call(zoomWrap.children).forEach(function(ch){if(ch!==cvs&&ch!==old)ch.remove()});
+    if(old&&old!==cvs){
+      if(instant||!old.animate)old.remove();
+      else{
+        var d=dir||1,ease='cubic-bezier(.2,.75,.2,1)';
+        cvs.animate([{opacity:0,transform:'translateX('+(60*d)+'px) scale(.98)'},{opacity:1,transform:'none'}],{duration:280,easing:ease});
+        var a=old.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+(-60*d)+'px) scale(.98)'}],{duration:240,easing:ease,fill:'forwards'});
+        a.onfinish=function(){if(old!==S.cur.canvas)old.remove()};
+      }
+    }
+    // تحميل مسبق للتالي والسابق + تفريغ البعيد
+    if(i+1<P.length)slideEntry(i+1).catch(function(){});
+    if(i+2<P.length)slideEntry(i+2).catch(function(){});
+    if(i-1>=0)slideEntry(i-1).catch(function(){});
+    setTimeout(function(){Object.keys(S.cache).forEach(function(k){if(Math.abs(k-S.idx)>3)dropEntry(k)})},500);
+  }
+  function next(){
+    if(S.idx<P.length-1)show(S.idx+1,1);
+    else{closeSlides();setTimeout(function(){$('video-block').scrollIntoView({behavior:'smooth',block:'center'})},60)}
+  }
+  function prev(){if(S.idx>0)show(S.idx-1,-1)}
+
+  function openSlides(i){
+    if(S.open)return;
+    if(i==null)i=Math.max(0,currentPage()-1);
+    S.open=true;document.body.classList.add('slides');stage.setAttribute('aria-hidden','false');
+    video.pause();zoomWrap.innerHTML='';S.cur=null;showUI();
+    if(window.innerHeight>window.innerWidth*1.2&&window.matchMedia('(hover:none)').matches)toast('لف الموبايل أفقياً ليملا العرض الشاشة — أو اضغط زر الشاشة الكاملة.');
+    show(Math.min(i,P.length-1),1,true);
+    if(!openSlides.told){openSlides.told=true;try{if(!localStorage.getItem('bmwSlidesHint')){localStorage.setItem('bmwSlidesHint','1');toast('اسحب للتنقل • اضغط مرتين للتكبير • الأسهم أو Space على الكمبيوتر')}}catch(e){}}
+  }
+  function closeSlides(){
+    if(!S.open)return;
+    var idx=S.idx;S.open=false;document.body.classList.remove('slides');stage.setAttribute('aria-hidden','true');
+    Object.keys(S.cache).forEach(dropEntry);zoomWrap.innerHTML='';S.cur=null;S.tok++;
+    if(P[idx])P[idx].wrap.scrollIntoView({block:'start'});
+    update();
+  }
+  $('slidesBtn').addEventListener('click',function(){openSlides()});
+  $('sExit').addEventListener('click',closeSlides);
+  $('sPrev').addEventListener('click',prev);$('sPrev2').addEventListener('click',prev);
+  $('sNext').addEventListener('click',next);$('sNext2').addEventListener('click',next);
+
+  // إيماءات: سحب للتنقل، قرص/ضغطتين للتكبير، سحب للتحريك أثناء التكبير
+  var ptrs={},pinch=null,pinched=false,lastTap=0,wheelT=0;
+  function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+  stage.addEventListener('pointerdown',function(e){
+    showUI();if(e.target.closest('#sBar,.nav'))return;
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+    ptrs[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:Date.now()};
+    var ids=Object.keys(ptrs);
+    if(ids.length===2){pinch={d:dist(ptrs[ids[0]],ptrs[ids[1]])};pinched=true}
+  });
+  stage.addEventListener('pointermove',function(e){
+    showUI();var p=ptrs[e.pointerId];if(!p)return;
+    var W=stage.clientWidth,H=stage.clientHeight,ids=Object.keys(ptrs);
+    if(ids.length===2&&pinch){
+      p.x=e.clientX;p.y=e.clientY;
+      var a=ptrs[ids[0]],b=ptrs[ids[1]],d=dist(a,b);
+      zoomAt((a.x+b.x)/2-W/2,(a.y+b.y)/2-H/2,Z.s*(d/pinch.d));pinch.d=d;
+    }else if(ids.length===1&&Z.s>1){
+      Z.tx+=e.clientX-p.x;Z.ty+=e.clientY-p.y;clampZ();applyZ();p.x=e.clientX;p.y=e.clientY;
+    }else{p.x=e.clientX;p.y=e.clientY}
+  });
+  function endPtr(e,cancel){
+    var p=ptrs[e.pointerId];if(!p)return;delete ptrs[e.pointerId];
+    if(Object.keys(ptrs).length<2)pinch=null;
+    if(Object.keys(ptrs).length>0)return;
+    if(pinched){pinched=false;if(Z.s<1.05)resetZ(true);return}
+    if(cancel)return;
+    var dx=e.clientX-p.sx,dy=e.clientY-p.sy,dt=Date.now()-p.t;
+    if(Z.s===1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<900){dx<0?next():prev();return}
+    if(Math.abs(dx)<10&&Math.abs(dy)<10&&dt<300){
+      var now=Date.now();
+      if(now-lastTap<300){
+        lastTap=0;
+        if(Z.s>1)resetZ(true);else zoomAt(e.clientX-stage.clientWidth/2,e.clientY-stage.clientHeight/2,2.5,true);
+      }else lastTap=now;
+    }
+  }
+  stage.addEventListener('pointerup',function(e){endPtr(e,false)});
+  stage.addEventListener('pointercancel',function(e){endPtr(e,true)});
+  stage.addEventListener('wheel',function(e){
+    e.preventDefault();
+    if(e.ctrlKey||Z.s>1){zoomAt(e.clientX-stage.clientWidth/2,e.clientY-stage.clientHeight/2,Z.s*(e.deltaY<0?1.15:1/1.15))}
+    else{var now=Date.now();if(now-wheelT>350&&Math.abs(e.deltaY)>8){wheelT=now;e.deltaY>0?next():prev()}}
+  },{passive:false});
+  window.addEventListener('resize',function(){
+    if(!S.open)return;
+    clearTimeout(S.rt);S.rt=setTimeout(function(){Object.keys(S.cache).forEach(dropEntry);show(S.idx,0,true)},250);
+  });
+
+  document.addEventListener('keydown',function(e){
+    if($('thumbs').classList.contains('open')){if(e.key==='Escape')closeThumbs();return}
+    if(!S.open)return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();next()}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev()}
+    else if(k==='Home'){e.preventDefault();show(0,-1)}
+    else if(k==='End'){e.preventDefault();show(P.length-1,1)}
+    else if(k==='Escape')closeSlides();
+    else if(k==='f'||k==='F')toggleFS();
+    else if(k==='+'||k==='=')zoomAt(0,0,Z.s*1.3,true);
+    else if(k==='-')zoomAt(0,0,Z.s/1.3,true);
+    else if(k==='0')resetZ(true);
+    showUI();
+  });
+
+  /* ================= مصغّرات الصفحات ================= */
+  var TH={built:false,busy:false};
+  var tg=$('tg'),thumbs=$('thumbs');
+  function buildThumbs(){
+    tg.innerHTML='';
+    for(var i=0;i<P.length;i++){
+      var c=document.createElement('div');c.className='card';c.dataset.i=i;
+      c.innerHTML='<span class="n">'+(i+1)+'</span>';
+      (function(i){c.addEventListener('click',function(){goTo(i)})})(i);
+      tg.appendChild(c);
+    }
+    TH.built=true;
+  }
+  async function renderThumbs(){
+    if(TH.busy||!pdf)return;TH.busy=true;
+    var cards=tg.children;
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i];if(c.classList.contains('done')||!thumbs.classList.contains('open'))continue;
+      try{
+        var page=await pdf.getPage(i+1),base=page.getViewport({scale:1}),cw=c.clientWidth||160;
+        var sc=cw/base.width*Math.min(window.devicePixelRatio||1,2),vp=page.getViewport({scale:sc});
+        var cnv=document.createElement('canvas');cnv.width=Math.floor(vp.width);cnv.height=Math.floor(vp.height);
+        await page.render({canvasContext:cnv.getContext('2d',{alpha:false}),viewport:vp}).promise;
+        c.insertBefore(cnv,c.firstChild);c.classList.add('done');
+      }catch(e){console.error('thumb',i+1,e)}
+    }
+    TH.busy=false;
+  }
+  function openThumbs(){
+    if(!TH.built)buildThumbs();
+    var cur=S.open?S.idx:currentPage()-1;
+    Array.prototype.forEach.call(tg.children,function(c,i){c.classList.toggle('cur',i===cur)});
+    thumbs.classList.add('open');clearTimeout(uiT);
+    if(tg.children[cur])tg.children[cur].scrollIntoView({block:'center'});
+    renderThumbs();
+  }
+  function closeThumbs(){thumbs.classList.remove('open');if(S.open)showUI()}
+  function goTo(i){
+    closeThumbs();
+    if(S.open)show(i,i>S.idx?1:-1);
+    else if(P[i])P[i].wrap.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('counterWrap').addEventListener('click',openThumbs);
+  $('sThumbs').addEventListener('click',openThumbs);
+  $('thClose').addEventListener('click',closeThumbs);
+
+  /* ================= التشغيل ================= */
+  if('IntersectionObserver' in window)setupObserver();
+  setTotal(TOTAL_HINT);
+  lastWidth=column.clientWidth;
+
+  // استرجاع آخر مكان
+  var resumed=false;
+  try{
+    var n=parseInt(localStorage.getItem('bmwPos'),10);
+    if(n>1&&n<=P.length){
+      resumed=true;
+      requestAnimationFrame(function(){requestAnimationFrame(function(){
+        P[n-1].wrap.scrollIntoView({block:'start'});update();
+        toast('كمّلنا من صفحة '+n+' <button id="rsBtn">من البداية</button>',true);
+        var b=$('rsBtn');if(b)b.addEventListener('click',function(){savePos(1);window.scrollTo(0,0);$('toast').classList.remove('show')});
+      })});
+    }
+  }catch(e){}
+
+  if(!window.pdfjsLib){errEl.style.display='block';errEl.innerHTML='تعذر تحميل مكتبة العرض. تأكد من الاتصال بالإنترنت وأعد المحاولة.';return}
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.getDocument({url:PDF_URL,disableAutoFetch:true,rangeChunkSize:262144}).promise.then(function(d){
+    pdf=d;resolvePdf();
+    if(d.numPages!==P.length)setTotal(d.numPages);
+    if(!('IntersectionObserver' in window))P.forEach(function(p,i){p.visible=true;enqueue(i)});
+    else P.forEach(function(p,i){if(p.visible)enqueue(i)});
+    if(thumbs.classList.contains('open'))renderThumbs();
+    if(!resumed){try{if(!localStorage.getItem('bmwHint')){localStorage.setItem('bmwHint','1');setTimeout(function(){toast('اضغط مرتين على أي صفحة لتكبيرها، أو زر «عرض» للعرض التقديمي.')},1500)}}catch(e){}}
+  }).catch(function(e){
+    console.error(e);
+    errEl.style.display='block';
+    errEl.innerHTML='تعذر تحميل الملف <b>document.pdf</b>. تأكد أنه مرفوع بجانب index.html وبنفس الاسم (حروف صغيرة). <a href="document.pdf" target="_blank" rel="noopener">فتحه مباشرة</a>';
+  });
+})();
+</script>
+</body>
+</html>
