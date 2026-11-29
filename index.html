@@ -3,50 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121417">
+<meta name="theme-color" content="#0d0f12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>عرض تقديمي</title>
+<title>BMW — عرض تقديمي</title>
 <style>
-  :root{ --bg:#121417; --bar:#1b1e23; --text:#e8eaed; --muted:#9aa0a6; --accent:#4da3ff; --maxw:850px; --barh:48px; }
+  :root{ --bg:#0d0f12; --text:#e8eaed; --muted:#9aa0a6; --accent:#1c8fe3; --maxw:850px; --barh:48px; }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html{-webkit-text-size-adjust:100%}
-  body{background:var(--bg);color:var(--text);min-height:100vh;
+  body{background:radial-gradient(1200px 600px at 50% -10%,#16202b 0%,var(--bg) 60%) fixed;color:var(--text);min-height:100vh;overflow-x:hidden;
     font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
 
-  #topbar{position:fixed;top:0;left:0;right:0;z-index:50;
-    padding:env(safe-area-inset-top,0) 10px 0;
-    background:rgba(27,30,35,.93);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  #topbar{position:fixed;top:0;left:0;right:0;z-index:50;padding:env(safe-area-inset-top,0) 10px 0;
+    background:rgba(20,23,28,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
     border-bottom:1px solid #2a2e35;transition:transform .25s}
   body.immersive.barhidden #topbar{transform:translateY(-110%)}
   #topbar .inner{height:var(--barh);display:flex;align-items:center;justify-content:space-between;gap:8px}
   #counter{font-size:15px;font-variant-numeric:tabular-nums;flex:1;text-align:center;white-space:nowrap}
-  .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;
-    background:#272b32;color:var(--text);border:1px solid #363b44;border-radius:8px;
-    font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+  .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;background:#272b32;color:var(--text);
+    border:1px solid #363b44;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
   .btn:active{background:#323843}
   .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  #progress{position:absolute;bottom:0;right:0;height:2px;width:0;background:var(--accent);transition:width .15s}
+  #progress{position:absolute;bottom:0;right:0;height:2px;width:0;background:linear-gradient(90deg,#1c8fe3,#2a2a86,#e4002b);transition:width .15s}
 
-  main{padding:calc(var(--barh) + env(safe-area-inset-top,0px) + 12px) 0 0;display:flex;flex-direction:column;align-items:center}
+  main{padding:calc(var(--barh) + env(safe-area-inset-top,0px) + 14px) 0 0;display:flex;flex-direction:column;align-items:center}
   #column{width:100%;max-width:var(--maxw);transition:max-width .25s}
-  #pages{display:flex;flex-direction:column;gap:8px}
-  .page{position:relative;width:100%;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.55);overflow:hidden;aspect-ratio:16/9}
-  .page canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .3s}
-  .page.done canvas{opacity:1}
-  .page .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#f1f3f4;transition:opacity .25s}
-  .page.done .ph{opacity:0;pointer-events:none}
-  .spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(128,128,128,.3);border-top-color:var(--accent);animation:spin .8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  #loader{display:flex;flex-direction:column;align-items:center;gap:14px;padding:50px 16px;color:var(--muted);font-size:14px;text-align:center}
-  #loader .spinner{width:44px;height:44px;border-width:4px}
-  #loader a{color:var(--accent);display:none}
-  #error{display:none;margin:40px 16px;padding:18px 20px;line-height:1.9;background:#2a1b1d;border:1px solid #5c2b30;border-radius:10px;font-size:15px}
+  #pages{display:flex;flex-direction:column;gap:12px}
 
-  #video-block{margin-top:8px;background:#000;box-shadow:0 4px 18px rgba(0,0,0,.55);overflow:hidden}
+  /* الصفحة + الهيكل المبدئي */
+  .page{position:relative;width:100%;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.6);overflow:hidden;aspect-ratio:16/9;opacity:0}
+  .page canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .45s}
+  .page.done canvas{opacity:1}
+  .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:linear-gradient(110deg,#171b21 30%,#222831 50%,#171b21 70%);background-size:220% 100%;animation:shimmer 1.6s linear infinite;
+    color:#4b5563;transition:opacity .4s}
+  .ph b{font-size:clamp(34px,10vw,64px);font-weight:700;color:#2e3642}
+  .ph .spinner{width:26px;height:26px}
+  .page.done .ph{opacity:0;pointer-events:none}
+  @keyframes shimmer{to{background-position:-220% 0}}
+  .spinner{border-radius:50%;border:3px solid rgba(128,128,128,.3);border-top-color:var(--accent);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* حركات الظهور (مثل PowerPoint) */
+  .rv{opacity:0}
+  .rv.in{opacity:1;animation-duration:.85s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.75,.2,1)}
+  .rv.fx0.in{animation-name:fadeUp}
+  .rv.fx1.in{animation-name:zoomIn}
+  .rv.fx2.in{animation-name:wipe;animation-duration:1s}
+  .rv.fx3.in{animation-name:fromRight}
+  .rv.fx4.in{animation-name:fromLeft}
+  .rv.fx5.in{animation-name:flipIn;transform-origin:50% 100%}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(50px)}}
+  @keyframes zoomIn{from{opacity:0;transform:scale(.82)}}
+  @keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(-40px)}}
+  @keyframes fromRight{from{opacity:0;transform:translateX(70px)}}
+  @keyframes fromLeft{from{opacity:0;transform:translateX(-70px)}}
+  @keyframes flipIn{from{opacity:0;transform:perspective(900px) rotateX(-35deg) translateY(40px)}}
+  @media (prefers-reduced-motion:reduce){.rv,.rv.in{opacity:1;animation:none!important}}
+
+  #error{display:none;margin:0 0 12px;padding:14px 18px;line-height:1.9;background:#2a1b1d;border:1px solid #5c2b30;border-radius:10px;font-size:14px}
+  #error a{color:var(--accent)}
+
+  #video-block{margin-top:12px;background:#000;box-shadow:0 6px 24px rgba(0,0,0,.6);overflow:hidden}
   video{display:block;width:100%;height:auto;max-height:85vh;background:#000}
-  footer{height:calc(24px + env(safe-area-inset-bottom,0px))}
+  #partyWrap{display:flex;justify-content:center;padding:18px 0 4px}
+  #partyBtn{height:46px;padding:0 28px;font-size:16px;font-weight:600;border-radius:999px;border:0;color:#fff;
+    background:linear-gradient(90deg,#1c8fe3,#2a2a86 55%,#e4002b);box-shadow:0 6px 20px rgba(28,143,227,.35);cursor:pointer;
+    font-family:inherit;transition:transform .15s}
+  #partyBtn:active{transform:scale(.94)}
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+  footer{height:calc(28px + env(safe-area-inset-bottom,0px))}
 
   #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);
     max-width:90%;background:#2b3038;color:var(--text);padding:12px 16px;border-radius:10px;font-size:14px;line-height:1.7;
@@ -63,7 +90,7 @@
       <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
       <span class="lbl" id="viewLbl">تلقائي</span>
     </button>
-    <div id="counter">–</div>
+    <div id="counter">صفحة 1 / 12</div>
     <button class="btn" id="fsBtn" title="عرض كامل">
       <svg viewBox="0 0 24 24" id="fsIcon"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       <span class="lbl" id="fsLbl">عرض كامل</span>
@@ -74,19 +101,14 @@
 
 <main>
   <div id="column">
-    <div id="loader">
-      <div class="spinner"></div>
-      <span id="loadtxt">جارٍ تحميل الملف…</span>
-      <a id="directLink" href="document.pdf" target="_blank" rel="noopener">التحميل بطيء؟ افتح الـ PDF مباشرة</a>
-    </div>
     <div id="error"></div>
     <div id="pages"></div>
-    <section id="video-block">
+    <section id="video-block" class="rv fx1">
       <video id="vid" controls playsinline webkit-playsinline muted preload="metadata">
         <source src="video.mp4" type="video/mp4">
-        المتصفح لا يدعم تشغيل الفيديو.
       </video>
     </section>
+    <div id="partyWrap"><button id="partyBtn" type="button">🎉 احتفل</button></div>
   </div>
 </main>
 <footer></footer>
@@ -95,15 +117,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (function(){
-  var PDF_URL='document.pdf', MAX_DPR=3, MAX_PIXELS=16e6;
+  var PDF_URL='document.pdf', TOTAL_HINT=12, MAX_DPR=3, MAX_PIXELS=16e6, FX=6;
   var $=function(id){return document.getElementById(id)};
-  var pagesEl=$('pages'), column=$('column'), loader=$('loader'), errEl=$('error'),
-      counter=$('counter'), progEl=$('progress'), video=$('vid'), de=document.documentElement;
+  var pagesEl=$('pages'), column=$('column'), errEl=$('error'), counter=$('counter'),
+      progEl=$('progress'), video=$('vid'), de=document.documentElement;
 
   /* ---------- أبعاد العرض ---------- */
   var MODES=[{k:'auto',lbl:'تلقائي',w:'850px'},{k:'phone',lbl:'📱 موبايل',w:'430px'},{k:'desk',lbl:'🖥 كمبيوتر',w:'1000px'}];
   var modeIdx=0;
-  try{var s=localStorage.getItem('viewMode');var f=MODES.findIndex(function(m){return m.k===s});if(f>=0)modeIdx=f;}catch(e){}
+  try{var s=localStorage.getItem('viewMode');var f=MODES.findIndex(function(m){return m.k===s});if(f>=0)modeIdx=f}catch(e){}
   function applyMode(){var m=MODES[modeIdx];de.style.setProperty('--maxw',m.w);$('viewLbl').textContent=m.lbl;try{localStorage.setItem('viewMode',m.k)}catch(e){}}
   $('viewBtn').addEventListener('click',function(){modeIdx=(modeIdx+1)%MODES.length;applyMode()});
   applyMode();
@@ -123,41 +145,99 @@
       if(isFS())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
       setImmersive(false);return;
     }
-    if(reqFS){try{var p=reqFS.call(de);if(p&&p.catch)p.catch(function(){})}catch(e){} setImmersive(true)}
+    if(reqFS){try{var p=reqFS.call(de);if(p&&p.catch)p.catch(function(){})}catch(e){}setImmersive(true)}
     else{setImmersive(true);toast('على الآيفون: اضغط زر المشاركة ثم <b>«إضافة إلى الشاشة الرئيسية»</b> وافتح الموقع من الأيقونة ليظهر بالشاشة كاملة.')}
   });
   function onFS(){if(!isFS()&&document.body.classList.contains('immersive')&&reqFS)setImmersive(false)}
   document.addEventListener('fullscreenchange',onFS);
   document.addEventListener('webkitfullscreenchange',onFS);
 
-  /* ---------- الفيديو: يشتغل تلقائياً عند الوصول له ---------- */
+  /* ---------- الفيديو: تشغيل تلقائي عند الوصول ---------- */
   var toldMute=false;
   function playVideo(){
     var p=video.play();
-    if(p&&p.catch)p.catch(function(){
-      video.muted=true;
-      var q=video.play();if(q&&q.catch)q.catch(function(){});
-    });
+    if(p&&p.catch)p.catch(function(){video.muted=true;var q=video.play();if(q&&q.catch)q.catch(function(){})});
     if(video.muted&&!toldMute){toldMute=true;toast('الفيديو يعمل بدون صوت — اضغط على أيقونة السماعة لتشغيل الصوت.')}
   }
   if('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(e.isIntersecting&&e.intersectionRatio>=0.5)playVideo();
-        else if(!e.isIntersecting)video.pause();
-      });
-    },{threshold:[0,0.5]}).observe(video);
+    new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting&&e.intersectionRatio>=0.5)playVideo();else if(!e.isIntersecting)video.pause();
+    })},{threshold:[0,0.5]}).observe(video);
   }
 
-  /* ---------- PDF: كل صفحة تتحمل وترسم لوحدها ---------- */
-  function showError(m){loader.style.display='none';errEl.style.display='block';errEl.innerHTML=m}
-  if(!window.pdfjsLib){showError('تعذر تحميل مكتبة PDF.js. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');return}
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  /* ---------- حركات الظهور ---------- */
+  var revealIO=null;
+  function reveal(el,fx){
+    el.classList.add('rv','fx'+fx);
+    if(revealIO)revealIO.observe(el);else el.classList.add('in');
+  }
+  if('IntersectionObserver' in window){
+    revealIO=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){e.target.classList.add('in');revealIO.unobserve(e.target)}
+    })},{threshold:0.12});
+  }
 
-  var pdf=null,total=0,P=[],queue=[],running=false,curWk=0,lastWidth=0,rTimer=null;
+  /* ---------- زرار الاحتفال (قصاصات ملوّنة بألوان BMW) ---------- */
+  reveal($('partyWrap'),0);
+  var cv=null,cctx=null,parts=[],cRaf=0,cW=0,cH=0;
+  var COLORS=['#1c8fe3','#ffffff','#e4002b','#2a2a86','#7cc4ff'];
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function party(){
+    if(!cv){
+      cv=document.createElement('canvas');cv.id='confetti';document.body.appendChild(cv);cctx=cv.getContext('2d');
+    }
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    cW=window.innerWidth;cH=window.innerHeight;
+    cv.width=cW*dpr;cv.height=cH*dpr;cctx.setTransform(dpr,0,0,dpr,0,0);
+    var now=performance.now(),i;
+    function mk(x,y,vx,vy){parts.push({x:x,y:y,vx:vx,vy:vy,s:rnd(6,12),r:rnd(0,6.28),vr:rnd(-.25,.25),
+      c:COLORS[(Math.random()*COLORS.length)|0],circle:Math.random()<.25,t:now,life:rnd(3000,4800)})}
+    for(i=0;i<70;i++)mk(rnd(0,cW),rnd(-cH*.3,-10),rnd(-1.5,1.5),rnd(2,5));            // مطر من فوق
+    for(i=0;i<50;i++)mk(0,cH,rnd(4,14),-rnd(14,24));    // انفجار من اليسار
+    for(i=0;i<50;i++)mk(cW,cH,-rnd(4,14),-rnd(14,24));  // انفجار من اليمين
+    if(!cRaf)cRaf=requestAnimationFrame(tick);
+  }
+  function tick(t){
+    cctx.clearRect(0,0,cW,cH);
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];
+      p.vy+=.18;p.vx*=.992;p.vy*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      var age=t-p.t;
+      if(p.y>cH+30||age>p.life){parts.splice(i,1);continue}
+      cctx.save();cctx.globalAlpha=Math.max(0,Math.min(1,(p.life-age)/800));
+      cctx.translate(p.x,p.y);cctx.rotate(p.r);cctx.fillStyle=p.c;
+      if(p.circle){cctx.beginPath();cctx.arc(0,0,p.s/2,0,6.283);cctx.fill()}
+      else cctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);
+      cctx.restore();
+    }
+    if(parts.length)cRaf=requestAnimationFrame(tick);
+    else{cRaf=0;cv.remove();cv=null}
+  }
+  $('partyBtn').addEventListener('click',party);
+
+  /* ---------- الصفحات: تظهر فوراً كهياكل ثم تُحمَّل وحدة وحدة ---------- */
+  var pdf=null,P=[],queue=[],running=false,curWk=0,lastWidth=0,rTimer=null,io=null,total=0;
+
+  function addPage(i){
+    var wrap=document.createElement('div');
+    wrap.className='page';wrap.dataset.i=i;
+    wrap.innerHTML='<div class="ph"><b>'+(i+1)+'</b><div class="spinner"></div></div>';
+    pagesEl.appendChild(wrap);
+    reveal(wrap,i===0?1:(i%FX));
+    var p={wrap:wrap,visible:false,busy:false,rendered:-1,tok:0,task:null};
+    P.push(p);
+    if(io)io.observe(wrap);
+    return p;
+  }
+  function setTotal(n){
+    total=n;
+    while(P.length<n)addPage(P.length);
+    while(P.length>n){var p=P.pop();if(io)io.unobserve(p.wrap);p.wrap.remove()}
+    update();
+  }
 
   function free(i){
-    var p=P[i];p.tok++;
+    var p=P[i];if(!p)return;p.tok++;
     if(p.task){try{p.task.cancel()}catch(e){}p.task=null}
     var c=p.wrap.querySelector('canvas');
     if(c){c.width=c.height=0;c.remove()}
@@ -165,10 +245,10 @@
   }
   function enqueue(i){if(queue.indexOf(i)<0)queue.push(i);pump()}
   async function pump(){
-    if(running)return;running=true;
+    if(running||!pdf)return;running=true;
     while(queue.length){
       var i=queue.shift(),p=P[i];
-      if(!p.visible||p.rendered===curWk)continue;
+      if(!p||!p.visible||p.rendered===curWk)continue;
       try{await renderPage(i)}catch(e){if(!(e&&e.name==='RenderingCancelledException'))console.error('page',i+1,e)}
       p.busy=false;
       if(p.visible&&p.rendered!==curWk)enqueue(i);
@@ -196,25 +276,21 @@
     p.wrap.classList.add('done');p.rendered=wk;
   }
 
-  var io=null;
   function setupObserver(){
-    io=new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        var i=+e.target.dataset.i,p=P[i];p.visible=e.isIntersecting;
-        if(p.visible){if(p.rendered!==curWk&&!p.busy)enqueue(i)}
-        else free(i);
-      });
-    },{rootMargin:'1200px 0px'});
+    io=new IntersectionObserver(function(es){es.forEach(function(e){
+      var i=+e.target.dataset.i,p=P[i];if(!p)return;
+      p.visible=e.isIntersecting;
+      if(p.visible){if(p.rendered!==curWk&&!p.busy)enqueue(i)}else free(i);
+    })},{rootMargin:'1200px 0px'});
     P.forEach(function(p){io.observe(p.wrap)});
   }
 
-  /* ---------- مؤشر الصفحة + الشريط ---------- */
+  /* ---------- المؤشر والشريط ---------- */
   var lastY=0,ticking=false;
   function update(){
-    if(!total)return;
     var mid=window.innerHeight*0.4,best=1;
     for(var i=0;i<P.length;i++){if(P[i].wrap.getBoundingClientRect().top<=mid)best=i+1;else break}
-    counter.textContent=video.getBoundingClientRect().top<=mid?'الفيديو':'صفحة '+best+' / '+total;
+    counter.textContent=video.getBoundingClientRect().top<=mid?'الفيديو':'صفحة '+best+' / '+P.length;
     var max=de.scrollHeight-window.innerHeight;
     progEl.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+'%';
     var y=window.scrollY;
@@ -230,7 +306,7 @@
     clearTimeout(rTimer);
     rTimer=setTimeout(function(){
       var w=column.clientWidth;
-      if(total&&Math.abs(w-lastWidth)>1){
+      if(Math.abs(w-lastWidth)>1){
         lastWidth=w;curWk++;
         P.forEach(function(p,i){free(i);if(p.visible)enqueue(i)});
       }
@@ -239,35 +315,25 @@
   }
   if(window.ResizeObserver)new ResizeObserver(onWidth).observe(column);else window.addEventListener('resize',onWidth);
 
-  async function init(){
-    var linkTimer=setTimeout(function(){$('directLink').style.display='inline'},15000);
-    try{
-      var task=pdfjsLib.getDocument({url:PDF_URL,disableAutoFetch:true,rangeChunkSize:262144});
-      task.onProgress=function(d){
-        if(d.total)$('loadtxt').textContent='جارٍ تحميل الملف… '+Math.min(100,Math.round(d.loaded/d.total*100))+'%';
-      };
-      pdf=await task.promise;
-    }catch(e){
-      clearTimeout(linkTimer);console.error(e);
-      showError('تعذر تحميل الملف <b>document.pdf</b>.<br>تأكد أنه مرفوع في نفس مكان index.html وأن الاسم بحروف صغيرة تماماً (GitHub حساس لحالة الحروف).');return;
-    }
-    clearTimeout(linkTimer);
-    total=pdf.numPages;
-    var first=await pdf.getPage(1),vp=first.getViewport({scale:1});
-    for(var i=0;i<total;i++){
-      var wrap=document.createElement('div');
-      wrap.className='page';wrap.dataset.i=i;wrap.style.aspectRatio=vp.width+' / '+vp.height;
-      wrap.innerHTML='<div class="ph"><div class="spinner"></div></div>';
-      pagesEl.appendChild(wrap);
-      P.push({wrap:wrap,visible:false,busy:false,rendered:-1,tok:0,task:null});
-    }
-    loader.style.display='none';
-    lastWidth=column.clientWidth;
-    if('IntersectionObserver' in window)setupObserver();
-    else P.forEach(function(p,i){p.visible=true;enqueue(i)});
-    update();
-  }
-  init();
+  /* ---------- التشغيل ---------- */
+  // 1) الهياكل تظهر في نفس اللحظة قبل أي تحميل
+  if('IntersectionObserver' in window)setupObserver();
+  setTotal(TOTAL_HINT);
+  lastWidth=column.clientWidth;
+
+  // 2) ثم نفتح الـ PDF (لا يُحمَّل كاملاً: يُطلب منه الجزء اللازم لكل صفحة فقط)
+  if(!window.pdfjsLib){errEl.style.display='block';errEl.innerHTML='تعذر تحميل مكتبة العرض. تأكد من الاتصال بالإنترنت وأعد المحاولة.';return}
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.getDocument({url:PDF_URL,disableAutoFetch:true,rangeChunkSize:262144}).promise.then(function(d){
+    pdf=d;
+    if(d.numPages!==P.length)setTotal(d.numPages);
+    if(!('IntersectionObserver' in window))P.forEach(function(p,i){p.visible=true;enqueue(i)});
+    else P.forEach(function(p,i){if(p.visible)enqueue(i)});
+  }).catch(function(e){
+    console.error(e);
+    errEl.style.display='block';
+    errEl.innerHTML='تعذر تحميل الملف <b>document.pdf</b>. تأكد أنه مرفوع بجانب index.html وبنفس الاسم (حروف صغيرة). <a href="document.pdf" target="_blank" rel="noopener">فتحه مباشرة</a>';
+  });
 })();
 </script>
 </body>
